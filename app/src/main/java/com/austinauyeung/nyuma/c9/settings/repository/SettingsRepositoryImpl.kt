@@ -59,6 +59,15 @@ class SettingsRepositoryImpl(
         private val HIDE_ON_LOCK_SCREEN = booleanPreferencesKey("hide_on_lock_screen")
         private val ROTATE_BUTTONS_WITH_ORIENTATION = booleanPreferencesKey("rotate_buttons_with_orientation")
         private val ROUNDED_CURSOR_CORNERS = booleanPreferencesKey("rounded_cursor_corners")
+        private val PONY_CURSOR_SHAPE = stringPreferencesKey("pony_cursor_shape")
+        private val PONY_HIGHLIGHT_RING = booleanPreferencesKey("pony_highlight_ring")
+        private val PONY_HIGHLIGHT_HEX = stringPreferencesKey("pony_highlight_hex")
+        private val PONY_HIGHLIGHT_SIZE = intPreferencesKey("pony_highlight_size")
+        private val PONY_HIGHLIGHT_OPACITY = intPreferencesKey("pony_highlight_opacity")
+        private val PONY_HIGHLIGHT_ONLY_MOVING = booleanPreferencesKey("pony_highlight_only_moving")
+        private val PONY_CURSOR_IDLE_HIDE = intPreferencesKey("pony_cursor_idle_hide")
+        private val PONY_CURSOR_SKIN = stringPreferencesKey("pony_cursor_skin")
+        private val PONY_CLICK_FLASH = booleanPreferencesKey("pony_click_flash")
         private val USE_PHYSICAL_SIZE = booleanPreferencesKey("use_physical_size")
         private val STANDARD_CURSOR_HEX = stringPreferencesKey("standard_cursor_hex")
         private val STANDARD_CURSOR_MATCH_BORDER = booleanPreferencesKey("standard_cursor_match_border")
@@ -261,6 +270,15 @@ class SettingsRepositoryImpl(
                         ?: OverlaySettings.DEFAULT.rotateButtonsWithOrientation,
                     roundedCursorCorners = preferences[ROUNDED_CURSOR_CORNERS]
                         ?: OverlaySettings.DEFAULT.roundedCursorCorners,
+                    cursorShape = getEnumPreference(preferences, PONY_CURSOR_SHAPE, OverlaySettings.DEFAULT.cursorShape, "cursor_shape"),
+                    highlightRing = preferences[PONY_HIGHLIGHT_RING] ?: OverlaySettings.DEFAULT.highlightRing,
+                    highlightHex = preferences[PONY_HIGHLIGHT_HEX] ?: OverlaySettings.DEFAULT.highlightHex,
+                    highlightSize = preferences[PONY_HIGHLIGHT_SIZE] ?: OverlaySettings.DEFAULT.highlightSize,
+                    highlightOpacity = preferences[PONY_HIGHLIGHT_OPACITY] ?: OverlaySettings.DEFAULT.highlightOpacity,
+                    highlightOnlyMoving = preferences[PONY_HIGHLIGHT_ONLY_MOVING] ?: OverlaySettings.DEFAULT.highlightOnlyMoving,
+                    cursorIdleHide = preferences[PONY_CURSOR_IDLE_HIDE] ?: OverlaySettings.DEFAULT.cursorIdleHide,
+                    cursorSkin = preferences[PONY_CURSOR_SKIN] ?: "",
+                    clickFlash = preferences[PONY_CLICK_FLASH] ?: OverlaySettings.DEFAULT.clickFlash,
                     usePhysicalSize = preferences[USE_PHYSICAL_SIZE]
                         ?: OverlaySettings.DEFAULT.usePhysicalSize,
                     standardCursorHex = preferences[STANDARD_CURSOR_HEX]
@@ -367,6 +385,15 @@ class SettingsRepositoryImpl(
                 preferences[HIDE_ON_LOCK_SCREEN] = settings.hideOnLockScreen
                 preferences[ROTATE_BUTTONS_WITH_ORIENTATION] = settings.rotateButtonsWithOrientation
                 preferences[ROUNDED_CURSOR_CORNERS] = settings.roundedCursorCorners
+                preferences[PONY_CURSOR_SHAPE] = settings.cursorShape.name
+                preferences[PONY_HIGHLIGHT_RING] = settings.highlightRing
+                preferences[PONY_HIGHLIGHT_HEX] = settings.highlightHex
+                preferences[PONY_HIGHLIGHT_SIZE] = settings.highlightSize
+                preferences[PONY_HIGHLIGHT_OPACITY] = settings.highlightOpacity
+                preferences[PONY_HIGHLIGHT_ONLY_MOVING] = settings.highlightOnlyMoving
+                preferences[PONY_CURSOR_IDLE_HIDE] = settings.cursorIdleHide
+                preferences[PONY_CURSOR_SKIN] = settings.cursorSkin
+                preferences[PONY_CLICK_FLASH] = settings.clickFlash
                 preferences[USE_PHYSICAL_SIZE] = settings.usePhysicalSize
                 preferences[STANDARD_CURSOR_HEX] = settings.standardCursorHex
                 preferences[STANDARD_CURSOR_MATCH_BORDER] = settings.standardCursorMatchBorder

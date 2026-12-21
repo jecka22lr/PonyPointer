@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.settings.ui
 
+import com.austinauyeung.nyuma.c9.cursor.domain.CursorShape
+
 import android.view.KeyEvent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -88,6 +90,15 @@ class SettingsState(
                             hideOnLockScreen = settings.hideOnLockScreen,
                             rotateButtonsWithOrientation = settings.rotateButtonsWithOrientation,
                             roundedCursorCorners = settings.roundedCursorCorners,
+                            cursorShape = settings.cursorShape,
+                            highlightRing = settings.highlightRing,
+                            highlightHex = settings.highlightHex,
+                            highlightSize = settings.highlightSize,
+                            highlightOpacity = settings.highlightOpacity,
+                            highlightOnlyMoving = settings.highlightOnlyMoving,
+                            cursorIdleHide = settings.cursorIdleHide,
+                            cursorSkin = settings.cursorSkin,
+                            clickFlash = settings.clickFlash,
                             usePhysicalSize = settings.usePhysicalSize,
                             standardCursorHex = settings.standardCursorHex,
                             standardCursorMatchBorder = settings.standardCursorMatchBorder,
@@ -192,6 +203,15 @@ class SettingsState(
             hideOnLockScreen = _uiState.value.hideOnLockScreen,
             rotateButtonsWithOrientation = _uiState.value.rotateButtonsWithOrientation,
             roundedCursorCorners = _uiState.value.roundedCursorCorners,
+            cursorShape = _uiState.value.cursorShape,
+            highlightRing = _uiState.value.highlightRing,
+            highlightHex = _uiState.value.highlightHex,
+            highlightSize = _uiState.value.highlightSize,
+            highlightOpacity = _uiState.value.highlightOpacity,
+            highlightOnlyMoving = _uiState.value.highlightOnlyMoving,
+            cursorIdleHide = _uiState.value.cursorIdleHide,
+            cursorSkin = _uiState.value.cursorSkin,
+            clickFlash = _uiState.value.clickFlash,
             usePhysicalSize = _uiState.value.usePhysicalSize,
             standardCursorHex = _uiState.value.standardCursorHex,
             standardCursorMatchBorder = _uiState.value.standardCursorMatchBorder,
@@ -343,6 +363,15 @@ data class SettingsUiState(
     val hideOnLockScreen: Boolean = Defaults.Settings.HIDE_ON_LOCK_SCREEN,
     val rotateButtonsWithOrientation: Boolean = Defaults.Settings.ROTATE_BUTTONS_WITH_ORIENTATION,
     val roundedCursorCorners: Boolean = Defaults.Settings.ROUNDED_CURSOR_CORNERS,
+    val cursorShape: CursorShape = Defaults.Settings.CURSOR_SHAPE,
+    val highlightRing: Boolean = Defaults.Settings.HIGHLIGHT_RING,
+    val highlightHex: String = Defaults.Settings.HIGHLIGHT_HEX,
+    val highlightSize: Int = Defaults.Settings.HIGHLIGHT_SIZE,
+    val highlightOpacity: Int = Defaults.Settings.HIGHLIGHT_OPACITY,
+    val highlightOnlyMoving: Boolean = Defaults.Settings.HIGHLIGHT_ONLY_MOVING,
+    val cursorIdleHide: Int = Defaults.Settings.CURSOR_IDLE_HIDE,
+    val cursorSkin: String = "",
+    val clickFlash: Boolean = Defaults.Settings.CLICK_FLASH,
     val usePhysicalSize: Boolean = Defaults.Settings.USE_PHYSICAL_SIZE,
     val standardCursorHex: String = Defaults.Settings.STANDARD_CURSOR_HEX,
     val standardCursorMatchBorder: Boolean = Defaults.Settings.STANDARD_CURSOR_MATCH_BORDER,

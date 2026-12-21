@@ -9,6 +9,7 @@ import com.austinauyeung.nyuma.c9.core.constants.GestureConstants
 import com.austinauyeung.nyuma.c9.core.domain.GestureStyle
 import com.austinauyeung.nyuma.c9.core.logs.Logger
 import com.austinauyeung.nyuma.c9.core.shizuku.ShizukuConnection
+import com.austinauyeung.nyuma.c9.core.system.SystemInput
 import com.austinauyeung.nyuma.c9.gesture.api.GestureCompletionListener
 import com.austinauyeung.nyuma.c9.gesture.api.GestureStrategy
 import com.austinauyeung.nyuma.c9.settings.domain.OverlaySettings
@@ -63,12 +64,24 @@ class ShizukuGestureStrategy(
     private var _currentGestureY = 0f
 
     private fun isAvailable(): Boolean {
-        return ShizukuConnection.isReady()
+        return SystemInput.available() || ShizukuConnection.isReady()
     }
 
     @SuppressLint("PrivateApi")
     private fun fetchIInputManagerInstance(): Any? {
         if (!isAvailable()) return null
+
+        if (SystemInput.available()) {
+            return try {
+                val binder = SystemInput.inputBinder() ?: return null
+                Class.forName("android.hardware.input.IInputManager\$Stub")
+                    .getMethod("asInterface", android.os.IBinder::class.java)
+                    .invoke(null, binder)
+            } catch (e: Exception) {
+                Logger.e("Failed to get IInputManager directly", e)
+                null
+            }
+        }
 
         try {
             val inputBinder = SystemServiceHelper.getSystemService("input")

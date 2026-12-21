@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.settings.domain
 
+import com.austinauyeung.nyuma.c9.cursor.domain.CursorShape
+
 import com.austinauyeung.nyuma.c9.core.constants.ApplicationConstants
 import com.austinauyeung.nyuma.c9.core.constants.CursorConstants
 import com.austinauyeung.nyuma.c9.core.constants.GestureConstants
@@ -49,6 +51,15 @@ data class OverlaySettings(
     val hideOnLockScreen: Boolean = Defaults.Settings.HIDE_ON_LOCK_SCREEN,
     val rotateButtonsWithOrientation: Boolean = Defaults.Settings.ROTATE_BUTTONS_WITH_ORIENTATION,
     val roundedCursorCorners: Boolean = Defaults.Settings.ROUNDED_CURSOR_CORNERS,
+    val cursorShape: CursorShape = Defaults.Settings.CURSOR_SHAPE,
+    val highlightRing: Boolean = Defaults.Settings.HIGHLIGHT_RING,
+    val highlightHex: String = Defaults.Settings.HIGHLIGHT_HEX,
+    val highlightSize: Int = Defaults.Settings.HIGHLIGHT_SIZE,
+    val highlightOpacity: Int = Defaults.Settings.HIGHLIGHT_OPACITY,
+    val highlightOnlyMoving: Boolean = Defaults.Settings.HIGHLIGHT_ONLY_MOVING,
+    val cursorIdleHide: Int = Defaults.Settings.CURSOR_IDLE_HIDE,
+    val cursorSkin: String = "",   // a PointerSkins id, "" = the drawn shapes
+    val clickFlash: Boolean = Defaults.Settings.CLICK_FLASH,
     val usePhysicalSize: Boolean = Defaults.Settings.USE_PHYSICAL_SIZE,
     val standardCursorHex: String = Defaults.Settings.STANDARD_CURSOR_HEX,
     val standardCursorMatchBorder: Boolean = Defaults.Settings.STANDARD_CURSOR_MATCH_BORDER,

@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.shortcuts
 
+import org.ponydroidos.t.Tr.tr
+
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -15,7 +17,7 @@ class ResetGridCreateShortcutActivity : Activity() {
 
         val intent = Intent()
         intent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, shortcutIntent)
-        intent.putExtra(Intent.EXTRA_SHORTCUT_NAME, "Reset Grid")
+        intent.putExtra(Intent.EXTRA_SHORTCUT_NAME, tr(R.string.reset_grid))
         intent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
             Intent.ShortcutIconResource.fromContext(this, R.mipmap.ic_launcher))
 

@@ -225,10 +225,59 @@ class CoreManager(
                 cursorStateManager.toggleScrollMode()
                 return true
             }
+            // PonyDroidOS: from nothing (hold Recents), bring the cursor up straight in scroll mode
+            if (activateCursorMode(true)) {
+                cursorStateManager.toggleScrollMode()
+                return true
+            }
             return false
         } catch (e: Exception) {
             Logger.e("Error toggling cursor scroll", e)
             return false
+        }
+    }
+
+    /**
+     * PonyDroidOS: one entry point for the framework key holds (Back = cursor, Home = grid,
+     * Recents = scroll). Goes by what is actually on screen, not the mode flag, so a missed key-up
+     * or a desync under load can't leave you stuck: holding the same key again always ends in OFF,
+     * and holding another one always switches straight to that mode.
+     */
+    fun resetGestures() { if (::gestureManager.isInitialized) gestureManager.setGestureReady(true) }
+
+    @Synchronized
+    fun ponyHold(target: String): Boolean {
+        return try {
+            val cursorOn = cursorStateManager.isCursorVisible()
+            val gridOn = gridStateManager.isGridVisible()
+            val scrollOn = cursorOn && cursorStateManager.cursorState.value?.inScrollMode == true
+            val same = when (target) {
+                "cursor" -> cursorOn && !scrollOn
+                "scroll" -> scrollOn
+                "grid" -> gridOn
+                else -> false
+            }
+            gestureManager.setGestureReady(true)
+            if (cursorOn && !same && target != "grid" &&
+                modeCoordinator.activeMode.value == ModeCoordinator.OverlayMode.CURSOR) {
+                cursorStateManager.toggleScrollMode()   // cursor <-> scroll, keeps the pointer where it is
+                return true
+            }
+            forceHideAllOverlays(false)
+            if (same) return true
+            if (target == "grid") {
+                if (modeCoordinator.requestActivation(ModeCoordinator.OverlayMode.GRID) && !gridStateManager.isGridVisible())
+                    gridStateManager.toggleGridVisibility()
+            } else {
+                if (modeCoordinator.requestActivation(ModeCoordinator.OverlayMode.CURSOR) && !cursorStateManager.isCursorVisible())
+                    cursorStateManager.toggleCursorVisibility()
+                if (target == "scroll") cursorStateManager.toggleScrollMode()
+            }
+            true
+        } catch (e: Exception) {
+            Logger.e("ponyHold $target", e)
+            forceHideAllOverlays(false)
+            false
         }
     }
 

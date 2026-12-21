@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">C9</string>
-    <string name="accessibility_service_label">C9</string>
+    <string name="app_name">Pony Pointer</string>
+    <string name="accessibility_service_label">Pony Pointer</string>
 
     <!-- Service -->
 
     <!-- Settings -->
-    <string name="settings_title">C9: Click on 9 keys</string>
+    <string name="settings_title">Pony Pointer</string>
 
     <!-- Grid Levels -->
     <string name="settings_grid_levels_2">Two levels (81 cells)</string>

@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.settings.domain
 
+import com.austinauyeung.nyuma.c9.cursor.domain.CursorShape
+
 import android.os.Build
 import android.view.KeyEvent
 import com.austinauyeung.nyuma.c9.core.constants.ApplicationConstants
@@ -33,13 +35,16 @@ object Defaults {
         const val CURSOR_SIZE = CursorConstants.DEFAULT_SIZE
         const val CURSOR_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val CURSOR_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
-        const val GRID_ACTIVATION_KEY = KeyEvent.KEYCODE_POUND
-        const val CURSOR_ACTIVATION_KEY = KeyEvent.KEYCODE_STAR
+        // PonyDroidOS: no activation keys by default. Holding Back / Home / Recents does cursor / grid /
+        // scroll from the framework (Tweaks, Keys page), which leaves * and # free for typing and shortcuts.
+        const val GRID_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
+        const val CURSOR_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
         const val SCROLL_UP_KEY = KeyEvent.KEYCODE_2
         const val SCROLL_DOWN_KEY = KeyEvent.KEYCODE_8
         const val SCROLL_LEFT_KEY = KeyEvent.KEYCODE_4
         const val SCROLL_RIGHT_KEY = KeyEvent.KEYCODE_6
-        val CURSOR_EDGE_BEHAVIOR = ScreenEdgeBehavior.NONE
+        // PonyDroidOS: like Kyocera's stock pointer, pushing against a screen edge scrolls that way
+        val CURSOR_EDGE_BEHAVIOR = ScreenEdgeBehavior.AUTO_SCROLL
         val CONTROL_SCHEME = ControlScheme.STANDARD
         val GESTURE_STYLE = GestureStyle.FIXED
         const val TOGGLE_HOLD = CursorConstants.TOGGLE_HOLD
@@ -55,6 +60,15 @@ object Defaults {
         const val HIDE_ON_LOCK_SCREEN = false
         const val ROTATE_BUTTONS_WITH_ORIENTATION = false
         const val ROUNDED_CURSOR_CORNERS = true
+        // PonyDroidOS cursor extras
+        val CURSOR_SHAPE = CursorShape.ARROW
+        const val HIGHLIGHT_RING = false
+        const val HIGHLIGHT_HEX = "FFD400"
+        const val HIGHLIGHT_SIZE = 5
+        const val HIGHLIGHT_OPACITY = 40
+        const val HIGHLIGHT_ONLY_MOVING = false
+        const val CURSOR_IDLE_HIDE = 0
+        const val CLICK_FLASH = true
         const val USE_PHYSICAL_SIZE = true
         const val STANDARD_CURSOR_HEX = CursorConstants.STANDARD_CURSOR_HEX
         const val STANDARD_CURSOR_MATCH_BORDER = false
@@ -67,7 +81,7 @@ object Defaults {
         val CURSOR_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
         val CLICKABLE_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
         val SCROLL_TOGGLE_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
-        const val USE_ADVANCED_SCROLLING = false
+        const val USE_ADVANCED_SCROLLING = true   // PonyDroidOS: holding a direction speeds up
         const val COLLECT_LOGS = false
         val AUTO_HIDE_APPS = emptySet<String>()
         val CLICKABLE_APPS = emptySet<String>()
@@ -88,8 +102,8 @@ object Defaults {
         const val CONTINUOUS_SCROLL_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val CONTINUOUS_SCROLL_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
 
-        const val EDGE_SCROLL_DURATION = GestureConstants.MAX_SCROLL_DURATION
-        const val EDGE_SCROLL_MULTIPLIER = GestureConstants.MIN_SCROLL_MULTIPLIER
+        const val EDGE_SCROLL_DURATION = GestureConstants.DEFAULT_EDGE_SCROLL_DURATION
+        const val EDGE_SCROLL_MULTIPLIER = GestureConstants.DEFAULT_EDGE_SCROLL_MULTIPLIER
         const val EDGE_SCROLL_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val EDGE_SCROLL_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
 

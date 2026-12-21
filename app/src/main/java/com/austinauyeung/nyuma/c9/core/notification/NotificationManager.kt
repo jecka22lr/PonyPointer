@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.core.notification
 
+import org.ponydroidos.t.Tr.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -32,10 +34,10 @@ class NotificationManager(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Active Cursor",
+                tr(R.string.active_cursor),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows when a cursor mode is active"
+                description = tr(R.string.shows_when_a_cursor_mode_is_active)
                 setShowBadge(false)
                 enableLights(false)
                 enableVibration(false)
@@ -49,18 +51,18 @@ class NotificationManager(private val context: Context) {
         try {
             val (title, text, icon) = when (mode) {
                 ModeCoordinator.OverlayMode.GRID -> Triple(
-                    "Grid Cursor Active",
-                    "Tap to open settings",
+                    tr(R.string.grid_cursor_active),
+                    tr(R.string.tap_to_open_settings),
                     R.drawable.ic_blur_on
                 )
                 ModeCoordinator.OverlayMode.CURSOR -> Triple(
-                    "Standard Cursor Active",
-                    "Tap to open settings",
+                    tr(R.string.standard_cursor_active),
+                    tr(R.string.tap_to_open_settings),
                     R.drawable.ic_blur_on
                 )
                 ModeCoordinator.OverlayMode.AUTOHIDDEN -> Triple(
-                    "Cursor Autohidden",
-                    "Tap to open settings",
+                    tr(R.string.cursor_autohidden),
+                    tr(R.string.tap_to_open_settings),
                     R.drawable.ic_blur_off
                 )
                 ModeCoordinator.OverlayMode.OFF -> {

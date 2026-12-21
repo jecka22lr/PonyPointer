@@ -95,7 +95,7 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
             when (intent.action) {
                 ACTION_ACTIVATE_GRID -> {
                     backgroundScope.launch {
-                        coreManager.activateGridMode(true)
+                        coreManager.ponyHold("grid")   // PonyDroidOS
                     }
                 }
                 ACTION_RESET_GRID -> {
@@ -105,12 +105,19 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
                 }
                 ACTION_ACTIVATE_CURSOR -> {
                     backgroundScope.launch {
-                        coreManager.activateCursorMode(true)
+                        coreManager.ponyHold("cursor")   // PonyDroidOS
                     }
                 }
                 ACTION_TOGGLE_CURSOR -> {
                     backgroundScope.launch {
-                        coreManager.toggleCursorScroll()
+                        coreManager.ponyHold("scroll")   // PonyDroidOS
+                    }
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    // PonyDroidOS: lid shut = clean slate (what closing the lid fixed by accident before)
+                    backgroundScope.launch {
+                        coreManager.forceHideAllOverlays(false)
+                        coreManager.resetGestures()
                     }
                 }
             }
@@ -249,6 +256,7 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
                 addAction(ACTION_RESET_GRID)
                 addAction(ACTION_ACTIVATE_CURSOR)
                 addAction(ACTION_TOGGLE_CURSOR)
+                addAction(Intent.ACTION_SCREEN_OFF)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -449,12 +457,22 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
     override fun onInterrupt() {}
 
     override fun onKeyEvent(event: KeyEvent?): Boolean {
+        // PonyDroidOS K6j: typing wins. While a text field has focus, every key (d-pad too, for moving
+        // through the text) goes straight to the field and TT9, so typing never fires a C9 shortcut.
+        if (event != null && ponyTyping(event.keyCode)) return false
         return try {
             coreManager.handleKeyEvent(event)
         } catch (e: Exception) {
             Logger.e("Error processing key event", e)
             false
         }
+    }
+
+    private fun ponyTyping(code: Int): Boolean {
+        val node = try { findFocus(AccessibilityNodeInfo.FOCUS_INPUT) } catch (e: Exception) { null } ?: return false
+        val editable = try { node.isEditable } catch (e: Exception) { false }
+        try { node.recycle() } catch (e: Exception) { }
+        return editable
     }
 
     fun forceHideAllOverlays(fromAutoHide: Boolean) {

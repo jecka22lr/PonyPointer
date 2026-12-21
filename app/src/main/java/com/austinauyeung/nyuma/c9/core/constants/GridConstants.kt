@@ -20,8 +20,9 @@ object GridConstants {
 
     // Appearance
     const val GRID_BACKGROUND_HEX = "22000000"
-    const val GRID_LINES_HEX = "22000000"
-    const val GRID_NUMBERS_HEX = "22000000"
+    // PonyDroidOS: light lines and numbers with a dark halo (drawn in GridOverlay), readable on any background
+    const val GRID_LINES_HEX = "99FFFFFF"
+    const val GRID_NUMBERS_HEX = "E6FFFFFF"
     const val GRID_LINE_WIDTH = 1
     const val GRID_LINE_MIN_WIDTH = 1
     const val GRID_LINE_MAX_WIDTH = 5

@@ -10,11 +10,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.austinauyeung.nyuma.c9"
+        // PonyDroidOS fork: own id so it can sit next to upstream C9 and be platform-signed in the ROM
+        applicationId = "org.ponydroidos.c9"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "3.0.4"
+        versionCode = 5
+        versionName = "3.0.4-ponydroidos4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

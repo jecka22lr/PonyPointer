@@ -93,6 +93,8 @@ class GridStateManager(
         val grid = _gridState.value
         val dimensions = dimensionsFlow.value
         if (grid != null && number != null) return grid.getCellCenter(number)
+        // PonyDroidOS: after zooming into a cell, scroll where the grid now is, not at the screen centre
+        if (grid != null && grid.level > 0) return Pair(grid.x + grid.width / 2f, grid.y + grid.height / 2f)
 
         // Default to screen center if grid is null/invalid
         return Pair(dimensions.width / 2f, dimensions.height / 2f)

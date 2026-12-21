@@ -1,3 +1,16 @@
+# Pony Pointer
+
+**This is a modified version of [C9](https://github.com/austinauyeung/C9) by Austin Auyeung, changed for PonyDroidOS in December 2026. It is not the official C9 app.**
+
+- It has its own name, icon and package (`org.ponydroidos.c9`), so it installs next to the original.
+- Report problems with it to PonyDroidOS, not to the C9 project.
+- Changes: input without Shizuku when built into PonyDroidOS, a lighter settings screen in the system's own style, scrolling at the screen edges and corners, fixes for stuck keys and gestures, and a new icon.
+- Licence: Apache License 2.0, as the original, see [LICENSE](LICENSE). What changed in each file is in the Git history.
+
+Below is the original C9 README. Its downloads, screenshots and support links belong to the official app.
+
+---
+
 <div align="center">
 <img src='./app/src/main/ic_launcher-playstore.png' width=100>
 </div>

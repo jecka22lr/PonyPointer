@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -48,8 +49,10 @@ fun GridOverlay(
 
     val textStyle = TextStyle(
         color = Color("#${settings.gridCursorNumbersHex}".toColorInt()),
-        fontWeight = FontWeight.W300,
+        fontWeight = FontWeight.W500,
         fontSize = fontSize,
+        // PonyDroidOS: dark halo so the numbers read on light and dark screens alike
+        shadow = Shadow(color = Color(0xCC000000), offset = Offset.Zero, blurRadius = 4f),
     )
 
     val shouldShowGridLines = when (settings.gridLineVisibility) {
@@ -107,6 +110,13 @@ fun GridOverlay(
             }
         }
 
+        // PonyDroidOS: halo under the border, then the border
+        drawRect(
+            color = HALO,
+            topLeft = Offset(grid.x, grid.y),
+            size = Size(grid.width, grid.height),
+            style = Stroke(width = settings.gridCursorLineWidth.toFloat() + 4f),
+        )
         drawRect(
             color = Color("#${settings.gridCursorLinesHex}".toColorInt()),
             topLeft = Offset(grid.x, grid.y),
@@ -156,7 +166,19 @@ private fun DrawScope.drawCell(
     )
 }
 
+/** PonyDroidOS: dark outline drawn under every grid line so it shows on any background. */
+private val HALO = Color(0x99000000)
+
 private fun DrawScope.drawGridLines(
+    grid: Grid,
+    gridBorderColor: Color,
+    gridStrokeWidth: Float
+) {
+    drawGridLinesOnce(grid, HALO, gridStrokeWidth + 4f)
+    drawGridLinesOnce(grid, gridBorderColor, gridStrokeWidth)
+}
+
+private fun DrawScope.drawGridLinesOnce(
     grid: Grid,
     gridBorderColor: Color,
     gridStrokeWidth: Float

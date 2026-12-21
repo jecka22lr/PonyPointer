@@ -87,10 +87,18 @@ class CursorStateManager(
 
     fun updatePosition(position: Offset): CursorState? {
         _cursorState.update { currentState ->
-            currentState?.copy(position = position)
+            currentState?.copy(position = position, lastMoveTime = android.os.SystemClock.uptimeMillis())
         }
 
         return _cursorState.value
+    }
+
+    /** PonyDroidOS: remember when a click landed, for the click flash. Also counts as activity. */
+    fun markClick() {
+        val now = android.os.SystemClock.uptimeMillis()
+        _cursorState.update { currentState ->
+            currentState?.copy(clickTime = now, lastMoveTime = now)
+        }
     }
 
     fun setLastCursorPosition (pos: Offset?) {

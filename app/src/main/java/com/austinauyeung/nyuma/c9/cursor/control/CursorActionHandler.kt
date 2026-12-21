@@ -62,10 +62,17 @@ class CursorActionHandler(
     private var continuousGestureJob: Job? = null
     private var movementJob: Job? = null
     private var currentScreenEdge: ScreenEdge? = null
+    private var currentCornerEdge: ScreenEdge = ScreenEdge.NONE   // PonyDroidOS: the crosswise edge when in a corner
     private var slowScrollJob: Job? = null
 
     private val activeDirections = mutableSetOf<CursorDirection>()
     private var lastMovementTime = 0L
+    /**
+     * PonyDroidOS: a diagonal on the KYF42 d-pad is two switches, and they never let go at the
+     * same instant. When one half of a diagonal is released, hold still briefly so the other
+     * half doesn't drag the cursor sideways on its own.
+     */
+    private var diagonalPauseUntil = 0L
     private var lastScrollTime: Long? = null
 
     private var isLongPressing = false
@@ -537,14 +544,40 @@ class CursorActionHandler(
         }
     }
 
+    /**
+     * PonyDroidOS: the two switches of a diagonal don't close at the same instant either, so a fresh
+     * press waits a few ms for its partner before the first step; a tap released inside that window
+     * still gets its single step.
+     */
+    private var pressWindowEnd = 0L
+    private val earlyReleased = mutableSetOf<CursorDirection>()
+
     private suspend fun startMovingCursor(direction: CursorDirection) {
+        val now = System.currentTimeMillis()
+        if (activeDirections.isEmpty() && movementJob == null) {
+            diagonalPauseUntil = 0L
+            pressWindowEnd = now + DIAGONAL_PRESS_WINDOW_MS
+            earlyReleased.clear()
+        }
         activeDirections.add(direction)
-        lastMovementTime = System.currentTimeMillis()
+        earlyReleased.remove(direction)
+        lastMovementTime = now
 
         if (movementJob == null) {
-            moveCursor(direction)
-
             movementJob = backgroundScope.launch {
+                val wait = pressWindowEnd - System.currentTimeMillis()
+                if (wait > 0) delay(wait)
+                moveCursor(direction)   // first step, with both halves of a diagonal if they came
+                if (earlyReleased.isNotEmpty()) {
+                    activeDirections.removeAll(earlyReleased)
+                    earlyReleased.clear()
+                    if (activeDirections.isEmpty()) {
+                        cancelSlowScrollJob()
+                        movementJob = null
+                        refreshClickable()
+                        return@launch
+                    }
+                }
                 while (activeDirections.isNotEmpty()) {
                     moveCursor(direction)
                     delay(CursorConstants.POLLING_DURATION_MS.toLong())
@@ -553,7 +586,20 @@ class CursorActionHandler(
         }
     }
 
+    private fun refreshClickable() {
+        val service = AppAccessibilityService.getInstance()
+        val clickable = service?.isNodeClickable(cursorStateManager.cursorState.value?.position) == true && service.showClickableInCurrentApp()
+        cursorStateManager.updateClickable(clickable)
+    }
+
     private fun stopMovingCursor(direction: CursorDirection) {
+        if (System.currentTimeMillis() < pressWindowEnd && direction in activeDirections) {
+            earlyReleased.add(direction)   // the first step hasn't happened yet: let it, then stop
+            return
+        }
+        if (activeDirections.size >= 2 && direction in activeDirections) {
+            diagonalPauseUntil = System.currentTimeMillis() + DIAGONAL_RELEASE_GRACE_MS
+        }
         activeDirections.remove(direction)
 
         if (activeDirections.isEmpty()) {
@@ -568,6 +614,7 @@ class CursorActionHandler(
 
     private suspend fun moveCursor(direction: CursorDirection) {
         if (activeDirections.isEmpty()) return
+        if (System.currentTimeMillis() < diagonalPauseUntil) return
 
         val settings = settingsFlow.value
         val currentTime = System.currentTimeMillis()
@@ -606,22 +653,39 @@ class CursorActionHandler(
         }
 
         if (settings.cursorEdgeBehavior == ScreenEdgeBehavior.AUTO_SCROLL) {
-            currentScreenEdge = cursorStateManager.checkEdge(direction, newPosition)
+            // PonyDroidOS: a corner key (both switches of a diagonal) pushing into a screen corner scrolls diagonally
+            var vEdge = ScreenEdge.NONE
+            var hEdge = ScreenEdge.NONE
+            for (d in activeDirections.toList()) {
+                when (val e = cursorStateManager.checkEdge(d, newPosition)) {
+                    ScreenEdge.TOP, ScreenEdge.BOTTOM -> vEdge = e
+                    ScreenEdge.LEFT, ScreenEdge.RIGHT -> hEdge = e
+                    else -> {}
+                }
+            }
+            if (vEdge == ScreenEdge.NONE && hEdge == ScreenEdge.NONE) vEdge = cursorStateManager.checkEdge(direction, newPosition)
+            currentScreenEdge = if (vEdge != ScreenEdge.NONE) vEdge else hEdge
+            currentCornerEdge = if (vEdge != ScreenEdge.NONE) hEdge else ScreenEdge.NONE
             if (currentScreenEdge != ScreenEdge.NONE && slowScrollJob == null) {
                 slowScrollJob = launchContinuousGesture(
                     backgroundScope = backgroundScope,
                     gestureManager = gestureManager,
                     initialDelay = settings.scrollDuration,
-                    condition = { currentScreenEdge != ScreenEdge.NONE },
+                    // PonyDroidOS: the key can come up while this step is still running on another thread,
+                    // after the release already cancelled "the" job. Check the keys too, or it never stops.
+                    condition = {
+                        val e = currentScreenEdge
+                        e != null && e != ScreenEdge.NONE && activeDirections.isNotEmpty()
+                    },
                     action = {
-                        performSlowScroll(currentScreenEdge!!)
+                        currentScreenEdge?.let { if (it != ScreenEdge.NONE) performSlowScroll(it, currentCornerEdge) }
                     }
                 )
             }
         }
     }
 
-    private suspend fun performSlowScroll(edge: ScreenEdge): Boolean {
+    private suspend fun performSlowScroll(edge: ScreenEdge, corner: ScreenEdge = ScreenEdge.NONE): Boolean {
         var direction: ScrollDirection? = null
         val dimensions = dimensionsFlow.value
         var x = dimensions.width / 2f
@@ -649,9 +713,19 @@ class CursorActionHandler(
             ScreenEdge.NONE -> null
         }
 
+        val second = when (corner) {
+            ScreenEdge.LEFT -> ScrollDirection.LEFT
+            ScreenEdge.RIGHT -> ScrollDirection.RIGHT
+            else -> null
+        }
+        if (second != null) {   // a diagonal: from the middle of the screen
+            x = dimensions.width / 2f
+            y = dimensions.height / 2f
+        }
         if (direction != null) {
             gestureManager.performScroll(
                 direction,
+                secondary = second,
                 startX = x,
                 startY = y,
                 duration = if (settings.useAdvancedScrolling) settings.edgeScrollDuration else GestureConstants.DEFAULT_EDGE_SCROLL_DURATION,
@@ -768,7 +842,14 @@ class CursorActionHandler(
         lastDragPosition = null
 
         val cursorState = cursorStateManager.cursorState.value ?: return false
+        cursorStateManager.markClick()
         gestureManager.endTap(cursorState.position.x, cursorState.position.y)
         return true
     }
 }
+
+/** PonyDroidOS: how long to hold still after one half of a diagonal is released. */
+private const val DIAGONAL_RELEASE_GRACE_MS = 120L
+
+/** PonyDroidOS: how long a fresh d-pad press waits for the other half of a diagonal. */
+private const val DIAGONAL_PRESS_WINDOW_MS = 45L

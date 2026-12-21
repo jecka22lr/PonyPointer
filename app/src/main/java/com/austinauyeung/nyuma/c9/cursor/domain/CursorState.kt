@@ -10,5 +10,9 @@ data class CursorState(
     val isVisible: Boolean = true,
     val inScrollMode: Boolean = false,
     val isHoldActive: Boolean = false,
-    val clickable: Boolean = false
+    val clickable: Boolean = false,
+    /** PonyDroidOS: uptimeMillis of the last move (idle hide, "only while moving" ring). */
+    val lastMoveTime: Long = android.os.SystemClock.uptimeMillis(),
+    /** PonyDroidOS: uptimeMillis of the last click, 0 = none yet (click flash). */
+    val clickTime: Long = 0L
 )

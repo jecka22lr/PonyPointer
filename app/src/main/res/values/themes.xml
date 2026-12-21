@@ -2,4 +2,6 @@
 <resources>
 
     <style name="Theme.C9" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- PonyDroidOS: the settings take everything from the system theme (Kisekae, accent, era buttons) -->
+    <style name="Theme.C9.Settings" parent="android:Theme.DeviceDefault.Settings" />
 </resources>

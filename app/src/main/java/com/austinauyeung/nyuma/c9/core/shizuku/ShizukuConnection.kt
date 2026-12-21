@@ -2,6 +2,7 @@ package com.austinauyeung.nyuma.c9.core.shizuku
 
 import android.content.pm.PackageManager
 import com.austinauyeung.nyuma.c9.core.logs.Logger
+import com.austinauyeung.nyuma.c9.core.system.SystemInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -98,6 +99,11 @@ object ShizukuConnection {
         }
     }
 
+    /** PonyDroidOS: platform build, injection works without Shizuku. */
+    fun markSystemReady() {
+        _statusFlow.value = ShizukuStatus.READY
+    }
+
     fun cleanup() {
         if (!initialized.get()) {
             return
@@ -169,6 +175,11 @@ object ShizukuConnection {
     }
 
     private fun checkPermissionAndUpdateStatus(onStatusChecked: ((ShizukuStatus) -> Unit)? = null): ShizukuStatus {
+        if (SystemInput.available()) {
+            _statusFlow.value = ShizukuStatus.READY
+            onStatusChecked?.invoke(ShizukuStatus.READY)
+            return ShizukuStatus.READY
+        }
         try {
             val isBound = Shizuku.pingBinder()
             Logger.d("Shizuku binder is active: $isBound")
@@ -215,6 +226,7 @@ object ShizukuConnection {
     }
 
     fun isReady(forceRefresh: Boolean = false): Boolean {
+        if (SystemInput.available()) return true
         if (forceRefresh) {
             val currentStatus = checkPermissionAndUpdateStatus()
             return currentStatus == ShizukuStatus.READY

@@ -4,6 +4,11 @@
     package="com.austinauyeung.nyuma.c9">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- PonyDroidOS: granted only when platform-signed in the ROM; lets C9 inject input without Shizuku -->
+    <!-- PonyDroidOS: the cursor overlay must draw over other apps; platform-signed builds get this granted -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.INJECT_EVENTS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="rikka.shizuku.permission.API" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
@@ -17,6 +22,7 @@
 
     <application
         android:name=".C9"
+        android:persistent="true"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -24,87 +30,20 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.C9">
 
+        <!-- Modified version of C9 by Austin Auyeung (Apache License 2.0), see README.md -->
+        <meta-data
+            android:name="org.ponydroidos.modified"
+            android:value="Modified for PonyDroidOS, December 2026. Based on C9 3.0.4 by Austin Auyeung. Not the official C9." />
+
         <activity
             android:name=".settings.ui.SettingsActivity"
             android:exported="true"
-            android:theme="@style/Theme.C9">
+            android:theme="@style/Theme.C9.Settings">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity
-            android:name=".settings.ui.grid.GridSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.CursorSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.CursorIconActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.cursor.CursorSettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.LocationClickableIconActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.cursor.CursorSettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.ClickableAppsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.cursor.CursorSettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.AssignScrollActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.cursor.CursorSettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.cursor.ScrollToggleIconActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.cursor.CursorSettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.autohide.AutoHideSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.gesture.CommonGestureSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.gesture.ScrollSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.gesture.ZoomSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
-
-        <activity
-            android:name=".settings.ui.DebugOptionsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.SettingsActivity" />
 
 <!--        <activity-->
 <!--            android:name=".core.logs.LogActivity"-->
@@ -113,15 +52,9 @@
 <!--            android:parentActivityName=".settings.ui.DebugOptionsActivity" />-->
 
         <activity
-            android:name=".settings.ui.autohide.AutoHideAppsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.C9"
-            android:parentActivityName=".settings.ui.autohide.AutoHideSettingsActivity" />
-
-        <activity
             android:name=".shortcuts.GridCursorCreateShortcutActivity"
             android:exported="true"
-            android:label="Activate Grid Cursor"
+            android:label="@string/activate_grid_cursor"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -132,7 +65,7 @@
         <activity
             android:name=".shortcuts.ResetGridCreateShortcutActivity"
             android:exported="true"
-            android:label="Reset Grid"
+            android:label="@string/reset_grid"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -143,7 +76,7 @@
         <activity
             android:name=".shortcuts.StandardCursorCreateShortcutActivity"
             android:exported="true"
-            android:label="Activate Standard Cursor"
+            android:label="@string/activate_standard_cursor"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
@@ -154,7 +87,7 @@
         <activity
             android:name=".shortcuts.ToggleCursorCreateShortcutActivity"
             android:exported="true"
-            android:label="Toggle Cursor Scroll"
+            android:label="@string/toggle_cursor_scroll"
             android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />

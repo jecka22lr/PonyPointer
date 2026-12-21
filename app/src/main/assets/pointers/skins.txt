@@ -1,0 +1,3 @@
+# id|name|group|made by|x|y|hand x|hand y|flags
+android40|Android 4.0|Android|In your accent colour|6|6|||accent
+android|Android 4.4 to 11|Android|The standard pointer|13|13|15|4|

@@ -46,9 +46,21 @@ class GestureManager(
     private var gestureTimeoutJob: Job? = null
     private var currentTapVisual: String = ""
 
+    private var readyWatchdog: Job? = null
+
     fun setGestureReady(ready: Boolean) {
         Logger.d("Setting gesture ready: $ready")
         _isReady.value = ready
+        // PonyDroidOS: under load the system can drop a gesture without ever calling back, which
+        // left "not ready" set forever: overlays showed but nothing scrolled or tapped again.
+        readyWatchdog?.cancel()
+        if (!ready) readyWatchdog = serviceScope.launch {
+            delay(2000)
+            if (!_isReady.value) {
+                Logger.w("Gesture never finished, unlocking")
+                _isReady.value = true
+            }
+        }
     }
 
     fun getGestureReady(): Boolean {
@@ -88,6 +100,8 @@ class GestureManager(
     private var shouldShowGestures = false
 
     private fun shouldUseShizuku(): Boolean {
+        // PonyDroidOS: platform build injects directly, always use the low-level path
+        if (com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) return true
         val settings = settingsFlow.value
         if (!settings.enableShizukuIntegration) {
             return false
@@ -111,7 +125,8 @@ class GestureManager(
         duration: Long = settingsFlow.value.scrollDuration,
         useNaturalScrolling: Boolean = settingsFlow.value.useNaturalScrolling,
         forceFixedGesture: Boolean = false,
-        distanceFactor: Float = settingsFlow.value.scrollMultiplier
+        distanceFactor: Float = settingsFlow.value.scrollMultiplier,
+        secondary: ScrollDirection? = null   // PonyDroidOS: a second, crosswise direction = a diagonal scroll (corners)
     ): Boolean {
         val settings = settingsFlow.value
         if (!getGestureReady() && !settings.allowOverlappingGestures) return false
@@ -155,6 +170,24 @@ class GestureManager(
                 ScrollDirection.RIGHT -> Pair(startX + distance, startY)
             }
 
+            if (secondary != null) {
+                val m2 = if (!useNaturalScrolling) when (secondary) {
+                    ScrollDirection.UP -> ScrollDirection.DOWN
+                    ScrollDirection.DOWN -> ScrollDirection.UP
+                    ScrollDirection.LEFT -> ScrollDirection.RIGHT
+                    ScrollDirection.RIGHT -> ScrollDirection.LEFT
+                } else secondary
+                val d2 = when (m2) {
+                    ScrollDirection.UP, ScrollDirection.DOWN -> dimensions.percentOfDimension(true, distanceFactor)
+                    ScrollDirection.LEFT, ScrollDirection.RIGHT -> dimensions.percentOfDimension(false, distanceFactor)
+                }
+                when (m2) {
+                    ScrollDirection.UP -> endY -= d2
+                    ScrollDirection.DOWN -> endY += d2
+                    ScrollDirection.LEFT -> endX -= d2
+                    ScrollDirection.RIGHT -> endX += d2
+                }
+            }
             endX = endX.coerceIn(0f, dimensions.width.toFloat())
             endY = endY.coerceIn(0f, dimensions.height.toFloat())
 

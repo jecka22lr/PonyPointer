@@ -21,16 +21,16 @@ object GestureConstants {
     // Scroll
     const val MIN_SCROLL_MULTIPLIER = 0.1f
     const val MAX_SCROLL_MULTIPLIER = 1.0f
-    const val DEFAULT_SCROLL_MULTIPLIER = 0.3f
+    const val DEFAULT_SCROLL_MULTIPLIER = 0.6f   // PonyDroidOS: was 0.3, too timid on a 480x640 screen
     const val USE_NATURAL_SCROLLING = false
     const val MIN_SCROLL_DURATION = 100L
     const val MAX_SCROLL_DURATION = 500L
-    const val DEFAULT_SCROLL_DURATION = 300L
+    const val DEFAULT_SCROLL_DURATION = 200L   // PonyDroidOS: was 300, fast enough to fling
 
 //    const val DEFAULT_EDGE_SCROLL_DURATION = 150L
 //    const val DEFAULT_EDGE_SCROLL_MULTIPLIER = 0.1f
-    const val DEFAULT_EDGE_SCROLL_DURATION = MAX_SCROLL_DURATION
-    const val DEFAULT_EDGE_SCROLL_MULTIPLIER = MIN_SCROLL_MULTIPLIER
+    const val DEFAULT_EDGE_SCROLL_DURATION = 300L   // PonyDroidOS: was 500
+    const val DEFAULT_EDGE_SCROLL_MULTIPLIER = 0.2f   // PonyDroidOS: was 0.1
 
     // Zoom
     const val MIN_ZOOM_DISTANCE_FACTOR = 0.05f

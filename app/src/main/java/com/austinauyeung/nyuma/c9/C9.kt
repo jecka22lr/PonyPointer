@@ -12,6 +12,7 @@ import com.austinauyeung.nyuma.c9.core.logs.LogManager
 import com.austinauyeung.nyuma.c9.core.logs.Logger
 import com.austinauyeung.nyuma.c9.core.shizuku.ShizukuConnection
 import com.austinauyeung.nyuma.c9.core.shizuku.ShizukuStatus
+import com.austinauyeung.nyuma.c9.core.system.SystemInput
 import com.austinauyeung.nyuma.c9.gesture.shizuku.ShizukuGestureStrategy
 import com.austinauyeung.nyuma.c9.settings.domain.OverlaySettings
 import com.austinauyeung.nyuma.c9.settings.repository.SettingsRepository
@@ -27,11 +28,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import org.ponydroidos.t.Tr
 
 /**
  * Checks accessibility service and initializes Shizuku service on Android 11.
  */
 class C9 : Application() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Tr.init(this) }   // PonyDroidOS: texts
+
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
     private val _settingsRepository: Lazy<SettingsRepository> =
         lazy {
@@ -84,6 +88,11 @@ class C9 : Application() {
     }
 
     private fun initializeShizuku() {
+        if (SystemInput.available()) {
+            Logger.i("Platform build: direct input injection, Shizuku not needed")
+            ShizukuConnection.markSystemReady()
+            return
+        }
         Logger.i("Initializing Shizuku on Android 11")
         ShizukuConnection.initialize()
         shizukuObserverJob =
