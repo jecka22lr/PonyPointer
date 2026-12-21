@@ -38,7 +38,7 @@ object PointerSkins {
             val lines = try { open("skins.txt").bufferedReader().use { it.readLines() } } catch (e: Exception) { continue }
             for (l in lines) {
                 val f = l.split('|').map { it.trim() }
-                if (l.startsWith("#") || f.size < 9 || f[0].isEmpty() || f[0].contains('/') || out.any { it.id == f[0] }) continue
+                if (l.trim().startsWith("#") || f.size < 9 || !f[0].matches(Regex("[A-Za-z0-9_.-]+")) || f[0] == "." || f[0] == ".." || out.any { it.id == f[0] }) continue
                 out += Skin(f[0], f[1], f[2], f[3], f[4].toFloatOrNull() ?: 0f, f[5].toFloatOrNull() ?: 0f,
                     f[6].toFloatOrNull(), f[7].toFloatOrNull(), "pixel" in f[8], "accent" in f[8], open)
             }
@@ -50,8 +50,14 @@ object PointerSkins {
 
     /** null when a picture is missing or broken: the drawn pointer steps in. */
     fun load(c: Context, s: Skin): Loaded? = try {
-        val hand = if (s.hx != null && s.hy != null) Picture(bitmap(c, s, "_hand").asImageBitmap(), s.hx, s.hy) else null
-        Loaded(Picture(bitmap(c, s, "").asImageBitmap(), s.x, s.y), hand, s.pixel)
+        val arrow = Picture(bitmap(c, s, "").asImageBitmap(), s.x, s.y)
+        val hand = if (s.hx != null && s.hy != null) try {
+            Picture(bitmap(c, s, "_hand").asImageBitmap(), s.hx, s.hy)
+        } catch (e: Exception) {
+            Logger.e("Pointer skin ${s.id} hand image can't be read", e)
+            null
+        } else null
+        Loaded(arrow, hand, s.pixel)
     } catch (e: Exception) { Logger.e("Pointer skin ${s.id} can't be read", e); null }
 
     fun preview(c: Context, s: Skin, px: Int): Drawable? = try {

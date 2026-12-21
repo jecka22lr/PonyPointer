@@ -43,6 +43,7 @@ class C9 : Application() {
         }
     val settingsRepository: SettingsRepository by _settingsRepository
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val settingsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var shizukuObserverJob: Job? = null
     private var _shizukuGestureStrategy: ShizukuGestureStrategy? = null
     private var settingsObserverJob: Job? = null
@@ -51,7 +52,7 @@ class C9 : Application() {
     fun getSettingsFlow(): StateFlow<OverlaySettings> {
         if (!::_settingsFlow.isInitialized) {
             _settingsFlow = settingsRepository.getSettings().stateIn(
-                scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+                scope = settingsScope,
                 started = SharingStarted.Eagerly,
                 initialValue = OverlaySettings()
             )
@@ -126,9 +127,9 @@ class C9 : Application() {
 
     private fun cleanupShizuku() {
         shizukuObserverJob?.cancel()
+        shizukuObserverJob = null
         _shizukuGestureStrategy?.shutdown()
         ShizukuConnection.cleanup()
-        shizukuObserverJob?.cancel()
     }
 
     override fun onTerminate() {
@@ -136,6 +137,7 @@ class C9 : Application() {
 
         settingsObserverJob?.cancel()
         applicationScope.cancel()
+        settingsScope.cancel()
         cleanupShizuku()
 
         super.onTerminate()

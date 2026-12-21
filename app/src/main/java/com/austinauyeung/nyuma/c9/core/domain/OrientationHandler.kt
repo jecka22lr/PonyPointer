@@ -17,6 +17,7 @@ import com.austinauyeung.nyuma.c9.settings.domain.OverlaySettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +34,7 @@ class OrientationHandler(
     private val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     private val _screenDimensions = MutableStateFlow(getPhysicalDimensions())
     val screenDimensions: StateFlow<ScreenDimensions> = _screenDimensions.asStateFlow()
@@ -60,7 +62,7 @@ class OrientationHandler(
 
         settingsFlow.onEach {
             updateScreenInfo()
-        }.launchIn(CoroutineScope(Dispatchers.Main + SupervisorJob()))
+        }.launchIn(scope)
 
         updateScreenInfo()
     }
@@ -153,5 +155,6 @@ class OrientationHandler(
 
     fun cleanup() {
         displayManager.unregisterDisplayListener(displayListener)
+        scope.cancel()
     }
 }

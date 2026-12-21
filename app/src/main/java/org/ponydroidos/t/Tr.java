@@ -6,12 +6,12 @@ import android.content.Context;
 public final class Tr {
     private static Context sApp;
 
-    /** From OpenCameraApplication, before anything else runs. */
+    /** From C9.attachBaseContext, before anything else runs. */
     public static void init(Context app) { sApp = app; }
 
     public static String tr(int id) { return sApp.getString(id); }
 
-    /** Blanks are filled as plain text. A translation with a broken blank shows the text without it instead of crashing. */
+    /** Blanks are filled as plain text. A translation with a broken blank shows the raw text instead of crashing. */
     public static String tr(int id, Object... a) {
         String[] s = new String[a.length];
         for (int i = 0; i < a.length; i++) s[i] = String.valueOf(a[i]);

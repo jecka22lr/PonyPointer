@@ -150,8 +150,9 @@ suspend fun savePickedImage(
     onCleared: () -> Unit,
     updatePreference: (String) -> Unit
 ) {
-    clearImage(oldPath, onCleared)
+    // Save the new picture first: if it fails, the old one is still there.
     val savedImagePath = saveImageToAppStorage(context, uri)
+    clearImage(oldPath, onCleared)
     updatePreference(savedImagePath)
 }
 
@@ -172,14 +173,26 @@ suspend fun saveImageToAppStorage(context: Context, uri: Uri): String = withCont
 
     val fileName = "cursor_${UUID.randomUUID()}.$extension"
     val file = File(context.filesDir, fileName)
+    val maxBytes = 5L * 1024 * 1024   // custom cursor icons do not need to be huge
 
     try {
-        context.contentResolver.openInputStream(uri)?.use { input ->
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw IOException("Could not open the picked image")
+        input.use { source ->
             FileOutputStream(file).use { output ->
-                input.copyTo(output)
+                val buf = ByteArray(8192)
+                var total = 0L
+                while (true) {
+                    val n = source.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > maxBytes) throw IOException("Image is larger than 5 MB")
+                    output.write(buf, 0, n)
+                }
             }
         }
     } catch (e: IOException) {
+        file.delete()
         Logger.e("Failed to save image from uri $uri to file ${file.name}", e)
         throw e
     }

@@ -83,6 +83,8 @@ fun CursorOverlay(
 //    var customImageLoaded by remember { mutableStateOf(false) }
     val position = cursorState.position
     val density = LocalDensity.current
+    val cursorDp = with(density) { cursorSize.toDp() }
+    val halfCursorDp = with(density) { (cursorSize / 2f).toDp() }
     val context = LocalContext.current
 
     val isClickable = cursorState.clickable && settings?.checkClickable == true
@@ -153,10 +155,10 @@ fun CursorOverlay(
                     contentDescription = "Custom Scroll Toggle Cursor Icon",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .size(cursorSize.dp)
+                        .size(cursorDp)
                         .offset(
-                            x = with(density) { position.x.toDp() } - if (settings?.scrollToggleImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp,
-                            y = with(density) { position.y.toDp() } - if (settings?.scrollToggleImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp
+                            x = with(density) { position.x.toDp() } - if (settings?.scrollToggleImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp,
+                            y = with(density) { position.y.toDp() } - if (settings?.scrollToggleImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp
                         )
                 )
             }
@@ -168,10 +170,10 @@ fun CursorOverlay(
                     contentDescription = "Custom Clickable Cursor Icon",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .size(cursorSize.dp)
+                        .size(cursorDp)
                         .offset(
-                            x = with(density) { position.x.toDp() } - if (settings?.clickableImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp,
-                            y = with(density) { position.y.toDp() } - if (settings?.clickableImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp
+                            x = with(density) { position.x.toDp() } - if (settings?.clickableImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp,
+                            y = with(density) { position.y.toDp() } - if (settings?.clickableImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp
                         )
                 )
             }
@@ -183,10 +185,10 @@ fun CursorOverlay(
                     contentDescription = "Custom Cursor Icon",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .size(cursorSize.dp)
+                        .size(cursorDp)
                         .offset(
-                            x = with(density) { position.x.toDp() } - if (settings?.cursorImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp,
-                            y = with(density) { position.y.toDp() } - if (settings?.cursorImageAlignment == IconAlignment.CENTER) (cursorSize/2).dp else 0.dp
+                            x = with(density) { position.x.toDp() } - if (settings?.cursorImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp,
+                            y = with(density) { position.y.toDp() } - if (settings?.cursorImageAlignment == IconAlignment.CENTER) halfCursorDp else 0.dp
                         )
 //                        .border(1.dp, Color.Black)
 //                onSuccess = {

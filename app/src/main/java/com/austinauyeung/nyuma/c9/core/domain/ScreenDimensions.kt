@@ -31,8 +31,8 @@ data class ScreenDimensions(
     }
 
     fun percentOfLargerDimension(percent: Float): Float {
-        val smallerDimension = maxOf(width, height)
-        return smallerDimension * percent
+        val largerDimension = maxOf(width, height)
+        return largerDimension * percent
     }
 
     fun percentOfDimension(vertical: Boolean, percent: Float): Float {

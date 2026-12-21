@@ -135,7 +135,11 @@ class ShizukuGestureStrategy(
             // Initial touch down event
             val downEvent =
                 createMotionEvent(downTime, downTime, MotionEvent.ACTION_DOWN, startX, startY)
-            injectEvent(downEvent)
+            if (!injectEvent(downEvent)) {
+                downEvent.recycle()
+                completionListener?.onGestureCompleted(false)
+                return false
+            }
             downEvent.recycle()
 
             // Linear movement
@@ -234,6 +238,8 @@ class ShizukuGestureStrategy(
             if (!injectEvent(firstFingerEvent)) {
                 firstFingerEvent.recycle()
                 Logger.e("Failed to inject first finger down event")
+                completionListener?.onGestureCompleted(false)
+                return false
             }
             firstFingerEvent.recycle()
 
@@ -378,6 +384,12 @@ class ShizukuGestureStrategy(
             val downEvent = createMotionEvent(downTime, downTime, MotionEvent.ACTION_DOWN, x, y)
             val result = injectEvent(downEvent)
             downEvent.recycle()
+            if (!result) {
+                _gestureActive = false
+                _gestureDownTime = 0
+                completionListener?.onGestureCompleted(false)
+                return false
+            }
 
             _currentGestureX = x
             _currentGestureY = y
@@ -463,7 +475,7 @@ class ShizukuGestureStrategy(
 
             val upEvent =
                 createMotionEvent(downTime, upTime, MotionEvent.ACTION_UP, finalX, finalY)
-            injectEvent(upEvent)
+            val ok = injectEvent(upEvent)
             upEvent.recycle()
 
             _gestureActive = false
@@ -471,7 +483,7 @@ class ShizukuGestureStrategy(
             _currentGestureX = 0f
             _currentGestureY = 0f
 
-            return true
+            return ok
         } catch (e: Exception) {
             Logger.e("Error ending gesture via Shizuku", e)
             completionListener?.onGestureCompleted(true)

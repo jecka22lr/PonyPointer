@@ -167,7 +167,7 @@ data class OverlaySettings(
                 CursorConstants.MAX_SPEED
             ),
             cursorAcceleration = cursorAcceleration.coerceIn(
-                CursorConstants.MAX_ACCELERATION,
+                CursorConstants.MIN_ACCELERATION,
                 CursorConstants.MAX_ACCELERATION
             ),
             cursorSize = cursorSize.coerceIn(CursorConstants.MIN_SIZE, CursorConstants.MAX_SIZE),
