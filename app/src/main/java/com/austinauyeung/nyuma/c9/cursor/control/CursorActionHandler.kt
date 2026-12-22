@@ -586,6 +586,7 @@ class CursorActionHandler(
         }
     }
 
+    /** PonyDroidOS: looks whether there is something to press under the pointer. */
     private fun refreshClickable() {
         val service = AppAccessibilityService.getInstance()
         val clickable = service?.isNodeClickable(cursorStateManager.cursorState.value?.position) == true && service.showClickableInCurrentApp()

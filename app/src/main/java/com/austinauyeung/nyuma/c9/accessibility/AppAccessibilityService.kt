@@ -468,6 +468,7 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
         }
     }
 
+    /** PonyDroidOS: whether a text field has the focus. */
     private fun ponyTyping(code: Int): Boolean {
         val node = try { findFocus(AccessibilityNodeInfo.FOCUS_INPUT) } catch (e: Exception) { null } ?: return false
         val editable = try { node.isEditable } catch (e: Exception) { false }

@@ -24,11 +24,15 @@ import java.io.InputStream
  * Folders: the app's own assets, the ROM's, the Kyocera files imported in Kisekae, and Android/data/<package>/files/pointers for the user's own.
  */
 object PointerSkins {
+    /** One pointer. */
     class Skin(val id: String, val name: String, val from: String, val by: String, val x: Float, val y: Float,
         val hx: Float?, val hy: Float?, val pixel: Boolean, val accent: Boolean, val open: (String) -> InputStream)
+    /** A picture and the point in it that clicks. */
     class Picture(val image: ImageBitmap, val x: Float, val y: Float)
+    /** The pictures of a pointer: the arrow, and the hand if it has one. */
     class Loaded(val arrow: Picture, val hand: Picture?, val pixel: Boolean)
 
+    /** All pointers there are. */
     fun all(c: Context): List<Skin> {
         val out = ArrayList<Skin>()
         val places = ArrayList<(String) -> InputStream>()

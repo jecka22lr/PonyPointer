@@ -9,6 +9,7 @@ public final class Tr {
     /** From C9.attachBaseContext, before anything else runs. */
     public static void init(Context app) { sApp = app; }
 
+    /** A text in the phone's language. */
     public static String tr(int id) { return sApp.getString(id); }
 
     /** Blanks are filled as plain text. A translation with a broken blank shows the raw text instead of crashing. */

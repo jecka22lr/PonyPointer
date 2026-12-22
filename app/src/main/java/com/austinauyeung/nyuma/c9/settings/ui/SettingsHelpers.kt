@@ -135,6 +135,7 @@ val GRID_RESERVED_KEYS: Map<Int, String> get() =
             KeyEvent.KEYCODE_DPAD_CENTER to tr(R.string.double_tap),
         )
 
+/** Deletes the picture the user had set. */
 fun clearImage(imagePath: String?, onCleared: () -> Unit) {
     imagePath?.takeIf { it.isNotEmpty() }?.let { path ->
         File(path).takeIf { it.exists() }?.delete()
