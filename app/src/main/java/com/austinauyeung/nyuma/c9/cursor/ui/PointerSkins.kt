@@ -21,7 +21,7 @@ import java.io.InputStream
  * PonyDroidOS: ready-made pointers. Each folder holds PNGs and a skins.txt, one skin per line:
  * id|name|group|made by|x|y|hand x|hand y|flags   (x and y = the click point; no hand: leave both empty)
  * Pictures are id.png and id_hand.png. Flags: pixel = never smoothed, accent = its colour follows the accent.
- * Folders: the app's own assets, the ROM's, and Android/data/<package>/files/pointers for the user's own.
+ * Folders: the app's own assets, the ROM's, the Kyocera files imported in Kisekae, and Android/data/<package>/files/pointers for the user's own.
  */
 object PointerSkins {
     class Skin(val id: String, val name: String, val from: String, val by: String, val x: Float, val y: Float,
@@ -33,7 +33,7 @@ object PointerSkins {
         val out = ArrayList<Skin>()
         val places = ArrayList<(String) -> InputStream>()
         places += { n -> c.assets.open("pointers/$n") }
-        for (d in listOf(File("/system/media/ponydroidos/pointers"), c.getExternalFilesDir("pointers"))) if (d != null) places += { n -> File(d, n).inputStream() }
+        for (d in listOf(File("/system/media/ponydroidos/pointers"), File("/data/ponystock/pointers"), c.getExternalFilesDir("pointers"))) if (d != null) places += { n -> File(d, n).inputStream() }
         for (open in places) {
             val lines = try { open("skins.txt").bufferedReader().use { it.readLines() } } catch (e: Exception) { continue }
             for (l in lines) {

@@ -14,8 +14,8 @@ android {
         applicationId = "org.ponydroidos.c9"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "3.0.4-ponydroidos4"
+        versionCode = 7
+        versionName = "3.0.4-ponydroidos5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
